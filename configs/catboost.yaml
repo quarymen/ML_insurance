@@ -1,0 +1,48 @@
+data:
+  train_path: data/splits/train.csv
+  validation_path: data/splits/val.csv
+  target_column: Response
+  categorical_columns:
+    - Gender
+    - Driving_License
+    - Region_Code
+    - Previously_Insured
+    - Vehicle_Age
+    - Vehicle_Damage
+    - Policy_Sales_Channel
+  numeric_columns:
+    - Age
+    - Annual_Premium
+    - Vintage
+  # Ограничения делают первый запуск быстрым. null использует всю выборку.
+  baseline_max_rows: 1_000_000
+  tuning_max_rows: 300_000
+
+model:
+  iterations: 500
+  loss_function: Logloss
+  eval_metric: Logloss
+  random_seed: 42
+  early_stopping_rounds: 50
+  threshold: 0.5
+  thread_count: -1
+
+tuning:
+  n_trials: 20
+  folds: 3
+  stability_weight: 1.0
+  timeout_seconds: null
+  search_space:
+    depth: [4, 10]
+    learning_rate: [0.02, 0.2]
+    l2_leaf_reg: [1.0, 30.0]
+    random_strength: [0.1, 10.0]
+    bagging_temperature: [0.0, 10.0]
+    border_count: [32, 64, 128, 254]
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+  experiment_name: insurance-catboost
+
+artifacts:
+  model_path: models/catboost_model.cbm
