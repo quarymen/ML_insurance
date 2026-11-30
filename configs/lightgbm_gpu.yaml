@@ -1,0 +1,57 @@
+framework: lightgbm
+
+data:
+  train_path: data/splits/train.csv
+  validation_path: data/splits/val.csv
+  target_column: Response
+  categorical_columns:
+    - Gender
+    - Driving_License
+    - Region_Code
+    - Previously_Insured
+    - Vehicle_Age
+    - Vehicle_Damage
+    - Policy_Sales_Channel
+  numeric_columns:
+    - Age
+    - Annual_Premium
+    - Vintage
+  baseline_max_rows: 1_000_000
+  tuning_max_rows: 300_000
+
+model:
+  n_estimators: 1000
+  early_stopping_rounds: 50
+  threshold: 0.5
+  fixed_params:
+    objective: binary
+    device_type: gpu
+    gpu_platform_id: 0
+    gpu_device_id: 0
+    max_bin: 63
+    random_state: 42
+    verbosity: -1
+    n_jobs: -1
+    subsample_freq: 1
+
+tuning:
+  n_trials: 20
+  folds: 3
+  stability_weight: 1.0
+  timeout_seconds: null
+  search_space:
+    num_leaves: {type: int, low: 15, high: 255}
+    max_depth: {type: int, low: 4, high: 16}
+    learning_rate: {type: float, low: 0.02, high: 0.2, log: true}
+    min_child_samples: {type: int, low: 10, high: 200}
+    subsample: {type: float, low: 0.6, high: 1.0}
+    colsample_bytree: {type: float, low: 0.6, high: 1.0}
+    reg_alpha: {type: float, low: 0.0001, high: 10.0, log: true}
+    reg_lambda: {type: float, low: 0.1, high: 30.0, log: true}
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+  experiment_name: insurance-lightgbm-gpu
+
+artifacts:
+  model_path: models/lightgbm_gpu_model.txt

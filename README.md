@@ -13,7 +13,7 @@ python3 scripts/download_dataset.py
 
 ## Обучение и MLflow
 
-Для проекта нужен Python 3.12 (минимально допустимая версия — 3.10).
+Для проекта нужен Python 3.12.
 
 Установите ML-зависимости отдельно от веб-приложения:
 
@@ -39,25 +39,47 @@ python -m src.training.train --config configs/train.yaml
 `models/model_bundle.joblib`. Tracking server можно заменить через
 `MLFLOW_TRACKING_URI`. Финальная test-выборка при обучении не используется.
 
-### CatBoost baseline и подбор параметров
+### Три GPU-эксперимента: CatBoost, XGBoost и LightGBM
 
-Быстрый baseline запускается с нативной обработкой категориальных признаков CatBoost:
+Все три модели используют одни и те же признаки, разбиения и метрику выбора
+гиперпараметров. Каждый запуск попадает в отдельный MLflow experiment:
+`insurance-catboost-gpu`, `insurance-xgboost-gpu` или `insurance-lightgbm-gpu`.
+
+Baseline без подбора параметров:
 
 ```bash
-python -m src.training.train_catboost --mode baseline --config configs/catboost.yaml
+python -m src.training.train_catboost --mode baseline --config configs/catboost_gpu.yaml
+python -m src.training.train_xgboost --mode baseline --config configs/xgboost_gpu.yaml
+python -m src.training.train_lightgbm --mode baseline --config configs/lightgbm_gpu.yaml
 ```
 
-Подбор параметров использует Optuna и стратифицированную кросс-валидацию:
+Подбор параметров с Optuna и стратифицированной кросс-валидацией:
 
 ```bash
-python -m src.training.train_catboost --mode tune --config configs/catboost.yaml
+python -m src.training.train_catboost --mode tune --config configs/catboost_gpu.yaml
+python -m src.training.train_xgboost --mode tune --config configs/xgboost_gpu.yaml
+python -m src.training.train_lightgbm --mode tune --config configs/lightgbm_gpu.yaml
 ```
 
 На каждом trial минимизируется `mean_logloss + stability_weight × std_logloss`.
 Среднее, стандартное отклонение и значения LogLoss каждого фолда записываются
-в отдельный вложенный MLflow run. Лимиты строк, число фолдов, число trial и границы
-поиска задаются в `configs/catboost.yaml`. Значение `null` для лимита строк включает
-всю обучающую выборку.
+в отдельный вложенный MLflow run. Финальная модель обучается с лучшими параметрами
+и логируется вместе с конфигом, метриками и feature importance. Лимиты строк,
+число фолдов, число trial и границы поиска задаются в соответствующем YAML-файле.
+Значение `null` для лимита строк включает всю обучающую выборку.
+
+GPU выбирается прямо в конфигах: CatBoost использует `task_type: GPU`, XGBoost —
+`device: cuda:0`, LightGBM — `device_type: gpu`. PyPI wheel LightGBM для Linux и
+Windows включает OpenCL GPU backend; на машине должен быть установлен OpenCL runtime
+из драйвера видеокарты. Для CUDA-сборки LightGBM на Linux замените параметр на
+`device_type: cuda` и установите CUDA-вариант LightGBM. GPU-обучение CatBoost может
+давать небольшие расхождения между повторными запусками из-за порядка операций с
+плавающей точкой.
+
+В минимальном Debian/Ubuntu-контейнере для LightGBM также установите OpenMP runtime:
+`apt-get install -y libgomp1`.
+
+Если нужен CPU-запуск CatBoost, сохранён прежний конфиг `configs/catboost.yaml`.
 
 ## Веб-интерфейс (Django)
 

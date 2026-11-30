@@ -10,6 +10,7 @@ data/splits/
 models/*.joblib
 models/*.cbm
 models/*.json
+models/*.txt
 mlflow.db
 mlruns/
 mlartifacts/

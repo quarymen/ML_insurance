@@ -54,7 +54,7 @@ def stratified_sample(
 
 def base_model_params(config: dict[str, Any]) -> dict[str, Any]:
     model_config = config["model"]
-    return {
+    params = {
         "iterations": int(model_config["iterations"]),
         "loss_function": model_config["loss_function"],
         "eval_metric": model_config["eval_metric"],
@@ -63,6 +63,10 @@ def base_model_params(config: dict[str, Any]) -> dict[str, Any]:
         "allow_writing_files": False,
         "verbose": False,
     }
+    for gpu_param in ("task_type", "devices", "gpu_ram_part"):
+        if gpu_param in model_config:
+            params[gpu_param] = model_config[gpu_param]
+    return params
 
 
 def selection_score(mean_logloss: float, std_logloss: float, stability_weight: float) -> float:

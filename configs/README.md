@@ -1,3 +1,12 @@
 # configs
 
-Конфигурационные файлы проекта.
+Конфигурационные файлы проекта:
+
+- `catboost_gpu.yaml` — CatBoost на первой GPU;
+- `xgboost_gpu.yaml` — XGBoost на `cuda:0`;
+- `lightgbm_gpu.yaml` — LightGBM через OpenCL GPU backend;
+- `catboost.yaml` — CPU-конфиг CatBoost для локальной проверки;
+- `train.yaml` — линейный baseline;
+- `split.yaml` — фиксированное разбиение данных.
+
+У каждого GPU-конфига отдельное имя MLflow experiment и отдельный путь модели.
