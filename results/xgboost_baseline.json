@@ -1,0 +1,48 @@
+{
+  "best_parameters": {},
+  "best_trial": null,
+  "exported_at": "2026-12-06T11:38:08.589591+00:00",
+  "run": {
+    "ended_at": "2026-12-06T10:34:04.650000+00:00",
+    "experiment_id": "2",
+    "metrics": {
+      "best_iteration": 82.0,
+      "train_positive_rate": 0.123025,
+      "validation_average_precision": 0.4280647944147704,
+      "validation_brier_score": 0.08322753012180328,
+      "validation_f1": 0.16403496404906245,
+      "validation_log_loss": 0.25466278195381165,
+      "validation_positive_rate": 0.12302502982763436,
+      "validation_precision": 0.5620263864988074,
+      "validation_recall": 0.09603152904520436,
+      "validation_roc_auc": 0.8756972370923621
+    },
+    "parameters": {
+      "device": "cuda:0",
+      "enable_categorical": "True",
+      "eval_metric": "logloss",
+      "n_estimators": "1000",
+      "objective": "binary:logistic",
+      "random_state": "42",
+      "train_rows": "1000000",
+      "tree_method": "hist",
+      "verbosity": "0"
+    },
+    "run_id": "55dbd04b3ff64945931e45303dfa5d30",
+    "started_at": "2026-12-06T10:33:43.623000+00:00",
+    "status": "FINISHED",
+    "tags": {
+      "accelerator": "gpu",
+      "mlflow.runName": "xgboost-gpu-baseline",
+      "mlflow.source.git.branch": "main",
+      "mlflow.source.git.commit": "3143c55de92039dc7f580b04b28345a6d7dbffc8",
+      "mlflow.source.git.repoURL": "git@github.com:quarymen/ML_insurance.git",
+      "mlflow.source.name": "/home/jupyter-polyakov1337_2026/ml_course/ML_insurance/src/training/run_gpu_baselines.py",
+      "mlflow.source.type": "LOCAL",
+      "mlflow.user": "jupyter-polyakov1337_2026",
+      "model": "xgboost",
+      "stage": "baseline"
+    }
+  },
+  "tracking_uri": "sqlite:///mlflow.db"
+}

@@ -1,0 +1,104 @@
+{
+  "best_parameters": {
+    "colsample_bytree": "0.6022659459340685",
+    "learning_rate": "0.020986605312450883",
+    "max_depth": "9",
+    "min_child_weight": "19.797741983895747",
+    "reg_alpha": "6.804061662893783",
+    "reg_lambda": "0.5295538311222697",
+    "subsample": "0.9958566275637494"
+  },
+  "best_trial": {
+    "ended_at": "2026-12-06T11:19:05.390000+00:00",
+    "experiment_id": "2",
+    "metrics": {
+      "cv_mean_best_iteration": 981.0,
+      "cv_mean_logloss": 0.2550308605035146,
+      "cv_selection_score": 0.2553884711404905,
+      "cv_std_logloss": 0.0003576106369759159,
+      "fold_1_logloss": 0.25514230132102966,
+      "fold_2_logloss": 0.2554023563861847,
+      "fold_3_logloss": 0.25454792380332947
+    },
+    "parameters": {
+      "colsample_bytree": "0.6022659459340685",
+      "device": "cuda:0",
+      "enable_categorical": "True",
+      "eval_metric": "logloss",
+      "learning_rate": "0.020986605312450883",
+      "max_depth": "9",
+      "min_child_weight": "19.797741983895747",
+      "n_estimators": "1000",
+      "objective": "binary:logistic",
+      "random_state": "42",
+      "reg_alpha": "6.804061662893783",
+      "reg_lambda": "0.5295538311222697",
+      "subsample": "0.9958566275637494",
+      "tree_method": "hist",
+      "verbosity": "0"
+    },
+    "run_id": "4718589393084138a2ae2d566c620019",
+    "started_at": "2026-12-06T11:16:41.068000+00:00",
+    "status": "FINISHED",
+    "tags": {
+      "mlflow.parentRunId": "99b7649088334e68808578e383e1e64a",
+      "mlflow.runName": "trial-11",
+      "mlflow.source.git.branch": "main",
+      "mlflow.source.git.commit": "3143c55de92039dc7f580b04b28345a6d7dbffc8",
+      "mlflow.source.git.repoURL": "git@github.com:quarymen/ML_insurance.git",
+      "mlflow.source.name": "/home/jupyter-polyakov1337_2026/ml_course/ML_insurance/src/training/train_xgboost.py",
+      "mlflow.source.type": "LOCAL",
+      "mlflow.user": "jupyter-polyakov1337_2026"
+    }
+  },
+  "exported_at": "2026-12-06T11:38:14.667173+00:00",
+  "run": {
+    "ended_at": "2026-12-06T11:30:44.646000+00:00",
+    "experiment_id": "2",
+    "metrics": {
+      "best_cv_mean_logloss": 0.2550308605035146,
+      "best_cv_selection_score": 0.2553884711404905,
+      "best_cv_std_logloss": 0.0003576106369759159,
+      "best_iteration": 981.0,
+      "train_positive_rate": 0.123025,
+      "validation_average_precision": 0.4389621912071679,
+      "validation_brier_score": 0.08252950757741928,
+      "validation_f1": 0.17910954284993277,
+      "validation_log_loss": 0.2525345981121063,
+      "validation_positive_rate": 0.12302502982763436,
+      "validation_precision": 0.5720042240995998,
+      "validation_recall": 0.10617839290596483,
+      "validation_roc_auc": 0.87866848035583
+    },
+    "parameters": {
+      "best_colsample_bytree": "0.6022659459340685",
+      "best_learning_rate": "0.020986605312450883",
+      "best_max_depth": "9",
+      "best_min_child_weight": "19.797741983895747",
+      "best_reg_alpha": "6.804061662893783",
+      "best_reg_lambda": "0.5295538311222697",
+      "best_subsample": "0.9958566275637494",
+      "folds": "3",
+      "n_trials": "20",
+      "selection_metric": "mean_logloss + stability_weight * std_logloss",
+      "stability_weight": "1.0",
+      "tuning_rows": "300000"
+    },
+    "run_id": "99b7649088334e68808578e383e1e64a",
+    "started_at": "2026-12-06T11:08:48.976000+00:00",
+    "status": "FINISHED",
+    "tags": {
+      "accelerator": "gpu",
+      "mlflow.runName": "xgboost-gpu-tuning",
+      "mlflow.source.git.branch": "main",
+      "mlflow.source.git.commit": "3143c55de92039dc7f580b04b28345a6d7dbffc8",
+      "mlflow.source.git.repoURL": "git@github.com:quarymen/ML_insurance.git",
+      "mlflow.source.name": "/home/jupyter-polyakov1337_2026/ml_course/ML_insurance/src/training/train_xgboost.py",
+      "mlflow.source.type": "LOCAL",
+      "mlflow.user": "jupyter-polyakov1337_2026",
+      "model": "xgboost",
+      "stage": "tuning"
+    }
+  },
+  "tracking_uri": "sqlite:///mlflow.db"
+}
