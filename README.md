@@ -48,6 +48,21 @@ test-выборка при обучении не используется.
 Baseline без подбора параметров:
 
 ```bash
+python -m src.training.run_gpu_baselines
+```
+
+Единый скрипт последовательно запускает CatBoost, XGBoost и LightGBM на одной GPU,
+выводит итоговый статус и MLflow `run_id` для каждой модели. Если одна модель упала,
+остальные всё равно запускаются, а итоговый exit code будет ненулевым. Для остановки
+после первой ошибки добавьте `--fail-fast`. Можно запустить выбранные модели:
+
+```bash
+python -m src.training.run_gpu_baselines --models catboost xgboost
+```
+
+Отдельные команды baseline:
+
+```bash
 python -m src.training.train_catboost --mode baseline --config configs/catboost_gpu.yaml
 python -m src.training.train_xgboost --mode baseline --config configs/xgboost_gpu.yaml
 python -m src.training.train_lightgbm --mode baseline --config configs/lightgbm_gpu.yaml
