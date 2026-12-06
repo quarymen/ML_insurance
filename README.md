@@ -96,6 +96,20 @@ Windows включает OpenCL GPU backend; на машине должен бы
 
 Если нужен CPU-запуск CatBoost, сохранён прежний конфиг `configs/catboost.yaml`.
 
+### Сохранение результатов эксперимента в Git
+
+Параметры, validation-метрики и лучший CV trial можно экспортировать из локальной
+базы MLflow в JSON:
+
+```bash
+python -m src.training.export_mlflow_run \
+  --run-id RUN_ID \
+  --output results/experiment_name.json
+```
+
+JSON-файл можно добавить в Git. База `mlflow.db`, каталог `mlruns/` и бинарные
+модели остаются локальными и не коммитятся.
+
 ## Веб-интерфейс (Django)
 
 Проект включает в себя веб-интерфейс для предсказания вероятности покупки страховки.
