@@ -76,6 +76,28 @@ python -m src.training.train_xgboost --mode tune --config configs/xgboost_gpu.ya
 python -m src.training.train_lightgbm --mode tune --config configs/lightgbm_gpu.yaml
 ```
 
+### Stacking трёх XGBoost
+
+Отдельный pipeline объединяет три XGBoost разной сложности через логистическую
+метамодель. Метамодель обучается на отдельной meta-части каждого training fold,
+а качество измеряется на внешнем fold, поэтому validation-таргет не попадает в
+обучение. Baseline стека:
+
+```bash
+python -m src.training.train_xgboost_stack --mode baseline
+```
+
+Совместный подбор параметров трёх XGBoost и коэффициента регуляризации метамодели:
+
+```bash
+python -m src.training.train_xgboost_stack --mode tune
+```
+
+По умолчанию используются 15 trials, 3 внешних фолда и 300 000 строк. Один trial
+обучает девять XGBoost-моделей, поэтому этот подбор заметно дольше одиночной модели.
+Результаты записываются в отдельный experiment `insurance-xgboost-stack-gpu`, а
+bundle сохраняется в `models/xgboost_stack_gpu.joblib`.
+
 На каждом trial минимизируется `mean_logloss + stability_weight × std_logloss`.
 Среднее, стандартное отклонение и значения LogLoss каждого фолда записываются
 в отдельный вложенный MLflow run. Финальная модель обучается с лучшими параметрами

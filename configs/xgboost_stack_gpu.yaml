@@ -1,0 +1,94 @@
+data:
+  train_path: data/splits/train.csv
+  validation_path: data/splits/val.csv
+  target_column: Response
+  categorical_columns:
+    - Gender
+    - Driving_License
+    - Region_Code
+    - Previously_Insured
+    - Vehicle_Age
+    - Vehicle_Damage
+    - Policy_Sales_Channel
+  numeric_columns:
+    - Age
+    - Annual_Premium
+    - Vintage
+  baseline_max_rows: 1_000_000
+  tuning_max_rows: 300_000
+
+model:
+  n_estimators: 1000
+  early_stopping_rounds: 50
+  threshold: 0.5
+  meta_fraction: 0.25
+  meta_C: 1.0
+  common_params:
+    objective: binary:logistic
+    eval_metric: logloss
+    tree_method: hist
+    device: "cuda:0"
+    enable_categorical: true
+    verbosity: 0
+  base_models:
+    - name: shallow
+      params:
+        max_depth: 4
+        learning_rate: 0.08
+        min_child_weight: 3.0
+        subsample: 0.90
+        colsample_bytree: 0.90
+        reg_alpha: 0.01
+        reg_lambda: 2.0
+        random_state: 41
+    - name: medium
+      params:
+        max_depth: 7
+        learning_rate: 0.05
+        min_child_weight: 6.0
+        subsample: 0.80
+        colsample_bytree: 0.80
+        reg_alpha: 0.10
+        reg_lambda: 5.0
+        random_state: 42
+    - name: deep
+      params:
+        # Стартовая точка — лучший одиночный XGBoost trial 11.
+        max_depth: 9
+        learning_rate: 0.020986605312450883
+        min_child_weight: 19.797741983895747
+        subsample: 0.9958566275637494
+        colsample_bytree: 0.6022659459340685
+        reg_alpha: 6.804061662893783
+        reg_lambda: 0.5295538311222697
+        random_state: 43
+
+tuning:
+  n_trials: 15
+  folds: 3
+  stability_weight: 1.0
+  timeout_seconds: null
+  meta_C: {type: float, low: 0.01, high: 100.0, log: true}
+  search_space:
+    shallow:
+      max_depth: {type: int, low: 3, high: 6}
+      learning_rate: {type: float, low: 0.03, high: 0.2, log: true}
+      min_child_weight: {type: float, low: 1.0, high: 10.0, log: true}
+      colsample_bytree: {type: float, low: 0.7, high: 1.0}
+    medium:
+      max_depth: {type: int, low: 6, high: 9}
+      learning_rate: {type: float, low: 0.02, high: 0.15, log: true}
+      min_child_weight: {type: float, low: 2.0, high: 20.0, log: true}
+      colsample_bytree: {type: float, low: 0.6, high: 0.95}
+    deep:
+      max_depth: {type: int, low: 9, high: 12}
+      learning_rate: {type: float, low: 0.01, high: 0.1, log: true}
+      min_child_weight: {type: float, low: 5.0, high: 30.0, log: true}
+      colsample_bytree: {type: float, low: 0.5, high: 0.9}
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: insurance-xgboost-stack-gpu
+
+artifacts:
+  model_path: models/xgboost_stack_gpu.joblib
