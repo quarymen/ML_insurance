@@ -43,7 +43,7 @@ tuning:
     border_count: [32, 64, 128, 254]
 
 mlflow:
-  tracking_uri: http://127.0.0.1:5000
+  tracking_uri: sqlite:///mlflow.db
   experiment_name: insurance-catboost-gpu
 
 artifacts:

@@ -50,7 +50,7 @@ tuning:
     reg_lambda: {type: float, low: 0.1, high: 30.0, log: true}
 
 mlflow:
-  tracking_uri: http://127.0.0.1:5000
+  tracking_uri: sqlite:///mlflow.db
   experiment_name: insurance-lightgbm-gpu
 
 artifacts:

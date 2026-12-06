@@ -21,11 +21,10 @@ python3 scripts/download_dataset.py
 pip install -r requirements-ml.txt
 ```
 
-Подготовьте фиксированные разбиения и запустите MLflow UI:
+Подготовьте фиксированные разбиения:
 
 ```bash
 python -m src.data.split
-mlflow server --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts --host 127.0.0.1 --port 5000
 ```
 
 В другом терминале запустите обучение:
@@ -34,10 +33,11 @@ mlflow server --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./
 python -m src.training.train --config configs/train.yaml
 ```
 
-Эксперимент появится на `http://127.0.0.1:5000`. Pipeline логирует параметры,
-метрики validation, sklearn-модель, конфигурацию и bundle
-`models/model_bundle.joblib`. Tracking server можно заменить через
-`MLFLOW_TRACKING_URI`. Финальная test-выборка при обучении не используется.
+Pipeline без отдельного сервера записывает эксперименты напрямую в локальную базу
+`mlflow.db`, а артефакты — в `mlruns/`. Логируются параметры, validation-метрики,
+модель, конфигурация и bundle `models/model_bundle.joblib`. Путь к другому MLflow
+backend при необходимости задаётся через `MLFLOW_TRACKING_URI`. Финальная
+test-выборка при обучении не используется.
 
 ### Три GPU-эксперимента: CatBoost, XGBoost и LightGBM
 
