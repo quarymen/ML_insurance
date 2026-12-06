@@ -12,6 +12,8 @@ from src.training.train_boosting import (
     run_baseline,
     run_tuning,
     selection_score,
+    tuning_direction,
+    tuning_score,
 )
 
 _TEMP_DIRECTORIES = []
@@ -39,6 +41,20 @@ class BoostingTrainingTests(unittest.TestCase):
             selection_score(0.3, 0.01, 1.0),
             selection_score(0.3, 0.05, 1.0),
         )
+
+    def test_average_precision_objective_rewards_stable_high_pr_auc(self):
+        stable_high = tuning_score(
+            {"mean_average_precision": 0.44, "std_average_precision": 0.002},
+            "average_precision",
+            1.0,
+        )
+        unstable_low = tuning_score(
+            {"mean_average_precision": 0.43, "std_average_precision": 0.010},
+            "average_precision",
+            1.0,
+        )
+        self.assertGreater(stable_high, unstable_low)
+        self.assertEqual(tuning_direction("average_precision"), "maximize")
 
     def test_prepare_features_reuses_category_vocabulary(self):
         train, levels = prepare_features(
@@ -88,6 +104,9 @@ class BoostingTrainingTests(unittest.TestCase):
                 self.assertEqual(len(result["fold_logloss"]), 2)
                 self.assertGreaterEqual(result["mean_logloss"], 0.0)
                 self.assertGreaterEqual(result["std_logloss"], 0.0)
+                self.assertGreaterEqual(result["mean_average_precision"], 0.0)
+                self.assertLessEqual(result["mean_average_precision"], 1.0)
+                self.assertGreaterEqual(result["std_average_precision"], 0.0)
 
     def test_baselines_log_separate_mlflow_runs(self):
         with persistent_tempdir() as directory:

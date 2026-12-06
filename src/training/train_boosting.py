@@ -17,7 +17,7 @@ import optuna
 import pandas as pd
 import xgboost as xgb
 from mlflow.models import infer_signature
-from sklearn.metrics import log_loss
+from sklearn.metrics import average_precision_score, log_loss
 from sklearn.model_selection import StratifiedKFold, train_test_split
 
 from src.training.train import calculate_metrics, load_config, load_split, resolve_project_path
@@ -65,6 +65,29 @@ def stratified_sample(
 
 def selection_score(mean_logloss: float, std_logloss: float, stability_weight: float) -> float:
     return float(mean_logloss + stability_weight * std_logloss)
+
+
+def tuning_score(
+    result: dict[str, Any], metric: str, stability_weight: float
+) -> float:
+    if metric == "logloss":
+        return selection_score(
+            result["mean_logloss"], result["std_logloss"], stability_weight
+        )
+    if metric == "average_precision":
+        return float(
+            result["mean_average_precision"]
+            - stability_weight * result["std_average_precision"]
+        )
+    raise ValueError(f"Неподдерживаемая tuning objective_metric: {metric}")
+
+
+def tuning_direction(metric: str) -> str:
+    if metric == "logloss":
+        return "minimize"
+    if metric == "average_precision":
+        return "maximize"
+    raise ValueError(f"Неподдерживаемая tuning objective_metric: {metric}")
 
 
 def base_model_params(config: dict[str, Any]) -> dict[str, Any]:
@@ -171,6 +194,7 @@ def cross_validate_params(
 ) -> dict[str, Any]:
     splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
     fold_logloss: list[float] = []
+    fold_average_precision: list[float] = []
     best_iterations: list[int] = []
 
     for fold_number, (train_indices, validation_indices) in enumerate(
@@ -191,14 +215,26 @@ def cross_validate_params(
         )
         probabilities = model.predict_proba(X_validation)[:, 1]
         score = float(log_loss(y_validation, probabilities))
+        average_precision = float(average_precision_score(y_validation, probabilities))
         fold_logloss.append(score)
+        fold_average_precision.append(average_precision)
         best_iterations.append(best_iteration(model, framework))
-        logger.info("%s fold %d/%d: logloss=%.6f", framework, fold_number, folds, score)
+        logger.info(
+            "%s fold %d/%d: logloss=%.6f average_precision=%.6f",
+            framework,
+            fold_number,
+            folds,
+            score,
+            average_precision,
+        )
 
     return {
         "fold_logloss": fold_logloss,
         "mean_logloss": float(np.mean(fold_logloss)),
         "std_logloss": float(np.std(fold_logloss)),
+        "fold_average_precision": fold_average_precision,
+        "mean_average_precision": float(np.mean(fold_average_precision)),
+        "std_average_precision": float(np.std(fold_average_precision)),
         "mean_best_iteration": max(1, int(round(np.mean(best_iterations)))),
     }
 
@@ -371,6 +407,8 @@ def run_tuning(config: dict[str, Any], expected_framework: str | None = None) ->
     X, _ = prepare_features(tuning_frame[columns], categorical)
     y = tuning_frame[target].reset_index(drop=True)
     stability_weight = float(tuning_config["stability_weight"])
+    objective_metric = tuning_config.get("objective_metric", "logloss")
+    direction = tuning_direction(objective_metric)
 
     with mlflow.start_run(run_name=f"{framework}-gpu-tuning") as parent_run:
         mlflow.set_tags({"model": framework, "stage": "tuning", "accelerator": "gpu"})
@@ -380,7 +418,12 @@ def run_tuning(config: dict[str, Any], expected_framework: str | None = None) ->
                 "n_trials": int(tuning_config["n_trials"]),
                 "stability_weight": stability_weight,
                 "tuning_rows": len(tuning_frame),
-                "selection_metric": "mean_logloss + stability_weight * std_logloss",
+                "objective_metric": objective_metric,
+                "selection_metric": (
+                    "mean_logloss + stability_weight * std_logloss"
+                    if objective_metric == "logloss"
+                    else "mean_average_precision - stability_weight * std_average_precision"
+                ),
             }
         )
 
@@ -398,28 +441,40 @@ def run_tuning(config: dict[str, Any], expected_framework: str | None = None) ->
                     seed=seed,
                     early_stopping_rounds=int(config["model"]["early_stopping_rounds"]),
                 )
-                score = selection_score(
-                    result["mean_logloss"], result["std_logloss"], stability_weight
-                )
+                score = tuning_score(result, objective_metric, stability_weight)
                 mlflow.log_metrics(
                     {
                         "cv_mean_logloss": result["mean_logloss"],
                         "cv_std_logloss": result["std_logloss"],
+                        "cv_mean_average_precision": result["mean_average_precision"],
+                        "cv_std_average_precision": result["std_average_precision"],
                         "cv_selection_score": score,
                         "cv_mean_best_iteration": result["mean_best_iteration"],
                         **{
                             f"fold_{index}_logloss": value
                             for index, value in enumerate(result["fold_logloss"], start=1)
                         },
+                        **{
+                            f"fold_{index}_average_precision": value
+                            for index, value in enumerate(
+                                result["fold_average_precision"], start=1
+                            )
+                        },
                     }
                 )
                 trial.set_user_attr("mean_logloss", result["mean_logloss"])
                 trial.set_user_attr("std_logloss", result["std_logloss"])
+                trial.set_user_attr(
+                    "mean_average_precision", result["mean_average_precision"]
+                )
+                trial.set_user_attr(
+                    "std_average_precision", result["std_average_precision"]
+                )
                 trial.set_user_attr("mean_best_iteration", result["mean_best_iteration"])
                 return score
 
         study = optuna.create_study(
-            direction="minimize",
+            direction=direction,
             sampler=optuna.samplers.TPESampler(seed=seed),
         )
         study.optimize(
@@ -435,6 +490,12 @@ def run_tuning(config: dict[str, Any], expected_framework: str | None = None) ->
             {
                 "best_cv_mean_logloss": best_trial.user_attrs["mean_logloss"],
                 "best_cv_std_logloss": best_trial.user_attrs["std_logloss"],
+                "best_cv_mean_average_precision": best_trial.user_attrs[
+                    "mean_average_precision"
+                ],
+                "best_cv_std_average_precision": best_trial.user_attrs[
+                    "std_average_precision"
+                ],
                 "best_cv_selection_score": best_trial.value,
             }
         )

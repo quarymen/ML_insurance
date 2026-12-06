@@ -98,12 +98,26 @@ python -m src.training.train_xgboost_stack --mode tune
 Результаты записываются в отдельный experiment `insurance-xgboost-stack-gpu`, а
 bundle сохраняется в `models/xgboost_stack_gpu.joblib`.
 
-На каждом trial минимизируется `mean_logloss + stability_weight × std_logloss`.
+В стандартных конфигах на каждом trial минимизируется
+`mean_logloss + stability_weight × std_logloss`.
 Среднее, стандартное отклонение и значения LogLoss каждого фолда записываются
 в отдельный вложенный MLflow run. Финальная модель обучается с лучшими параметрами
 и логируется вместе с конфигом, метриками и feature importance. Лимиты строк,
 число фолдов, число trial и границы поиска задаются в соответствующем YAML-файле.
 Значение `null` для лимита строк включает всю обучающую выборку.
+
+Расширенный XGBoost-поиск, ориентированный на PR-AUC, запускается отдельно:
+
+```bash
+python -m src.training.train_xgboost \
+  --mode tune \
+  --config configs/xgboost_pr_auc_gpu.yaml
+```
+
+Он выполняет 40 trials на 500 000 строках и максимизирует
+`mean_average_precision − stability_weight × std_average_precision` по трём фолдам.
+Лимит деревьев увеличен до 1500, а результат сохраняется отдельно от предыдущей
+модели и MLflow experiment.
 
 GPU выбирается прямо в конфигах: CatBoost использует `task_type: GPU`, XGBoost —
 `device: cuda:0`, LightGBM — `device_type: gpu`. PyPI wheel LightGBM для Linux и
