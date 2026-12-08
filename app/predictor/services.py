@@ -1,36 +1,52 @@
-class MockBundle:
-    """Заглушка, которая всегда выдает вероятность 0.5 (по ТЗ)"""
-    version = "mock-0.0.1"
-    threshold = 0.5
+import json
+from functools import lru_cache
+from pathlib import Path
 
-    def predict(self, payload: dict) -> dict:
-        prob = 0.5  # Пока модель не готова, отдаем 50%
-        return {
-            "probability": prob,
-            "prediction": int(prob >= self.threshold),
-            "model_version": self.version
-        }
+import pandas as pd
+from django.conf import settings
+from xgboost import XGBClassifier
+from xgboost.core import XGBoostError
+
+
+class ModelUnavailable(RuntimeError):
+    pass
 
 
 class PredictionService:
-    def __init__(self, bundle):
-        self.bundle = bundle
+    def __init__(self, model, metadata):
+        self.model = model
+        self.metadata = metadata
+        self.version = metadata["run_id"]
 
     @classmethod
     def load(cls, path=None):
-        # TODO: когда появится model_bundle.joblib, здесь будет joblib.load(path)
-        return cls(MockBundle())
+        path = Path(path or settings.MODEL_BUNDLE_PATH)
+        try:
+            with path.open("rb") as stream:
+                if stream.read(42).startswith(b"version https://git-lfs.github.com/"):
+                    raise ModelUnavailable("Скачайте веса модели через git lfs pull.")
+            metadata = json.loads(path.with_suffix(".metadata.json").read_text())
+            model = XGBClassifier()
+            model.load_model(path)
+            model.set_params(device="cpu")
+            if model.get_booster().feature_names != metadata["features"]:
+                raise ModelUnavailable("Список признаков не соответствует модели.")
+            return cls(model, metadata)
+        except (OSError, ValueError, KeyError, XGBoostError) as exc:
+            raise ModelUnavailable("Не удалось загрузить модель или её метаданные.") from exc
 
-    def predict(self, payload: dict) -> dict:
-        return self.bundle.predict(payload)
+    def predict(self, payload):
+        frame = pd.DataFrame([payload], columns=self.metadata["features"])
+        for column, levels in self.metadata["category_levels"].items():
+            frame[column] = pd.Categorical(frame[column].astype(str), categories=levels)
+        probability = float(self.model.predict_proba(frame)[0, 1])
+        return {
+            "probability": probability,
+            "prediction": int(probability >= self.metadata["threshold"]),
+            "model_version": self.version,
+        }
 
 
-# Создаем единственный экземпляр сервиса при старте
-_service_instance = None
-
-
+@lru_cache(maxsize=1)
 def get_service():
-    global _service_instance
-    if _service_instance is None:
-        _service_instance = PredictionService.load()
-    return _service_instance
+    return PredictionService.load()

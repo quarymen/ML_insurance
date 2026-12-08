@@ -132,3 +132,7 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+MODEL_BUNDLE_PATH = BASE_DIR.parent / os.environ.get(
+    "MODEL_BUNDLE_PATH",
+    "trained_models/xgboost_tuned/bundle/xgboost_gpu_model.json",
+)

@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+app/db.sqlite3
+app/staticfiles/
+**/__pycache__/
+!trained_models/
+!trained_models/xgboost_tuned/
+!trained_models/xgboost_tuned/bundle/
+!trained_models/xgboost_tuned/bundle/*.json

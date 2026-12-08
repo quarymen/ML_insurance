@@ -175,3 +175,12 @@ JSON-файл можно добавить в Git. База `mlflow.db`, ката
    ```bash
    docker compose up --build
    ```
+
+Для прогноза Django использует tuned XGBoost на CPU. Перед запуском приложения
+или сборкой Docker скачайте модель из корня репозитория:
+
+```bash
+git lfs pull --include="trained_models/xgboost_tuned/bundle/xgboost_gpu_model.json"
+```
+
+Маршрут `/health/` возвращает MLflow run ID загруженной модели.
