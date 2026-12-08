@@ -1,0 +1,4 @@
+trained_models/**/bundle/*.joblib filter=lfs diff=lfs merge=lfs -text
+trained_models/**/bundle/*.cbm filter=lfs diff=lfs merge=lfs -text
+trained_models/**/bundle/*.txt filter=lfs diff=lfs merge=lfs -text
+trained_models/**/bundle/xgboost_gpu_model.json filter=lfs diff=lfs merge=lfs -text

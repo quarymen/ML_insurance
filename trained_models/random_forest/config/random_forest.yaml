@@ -1,0 +1,32 @@
+data:
+  train_path: data/splits/train.csv
+  validation_path: data/splits/val.csv
+  target_column: Response
+  categorical_columns:
+    - Gender
+    - Driving_License
+    - Region_Code
+    - Previously_Insured
+    - Vehicle_Age
+    - Vehicle_Damage
+    - Policy_Sales_Channel
+  numeric_columns:
+    - Age
+    - Annual_Premium
+    - Vintage
+  baseline_max_rows: 1_000_000
+
+model:
+  type: random_forest
+  n_estimators: 100
+  random_state: 42
+  n_jobs: -1
+  threshold: 0.5
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: insurance-random-forest
+  run_name: random-forest-baseline
+
+artifacts:
+  bundle_path: models/random_forest.joblib

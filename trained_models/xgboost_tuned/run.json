@@ -1,0 +1,32 @@
+{
+  "run_id": "99b7649088334e68808578e383e1e64a",
+  "parameters": {
+    "folds": "3",
+    "n_trials": "20",
+    "stability_weight": "1.0",
+    "tuning_rows": "300000",
+    "selection_metric": "mean_logloss + stability_weight * std_logloss",
+    "best_max_depth": "9",
+    "best_learning_rate": "0.020986605312450883",
+    "best_min_child_weight": "19.797741983895747",
+    "best_subsample": "0.9958566275637494",
+    "best_colsample_bytree": "0.6022659459340685",
+    "best_reg_alpha": "6.804061662893783",
+    "best_reg_lambda": "0.5295538311222697"
+  },
+  "metrics": {
+    "best_cv_mean_logloss": 0.2550308605035146,
+    "best_cv_std_logloss": 0.0003576106369759159,
+    "best_cv_selection_score": 0.2553884711404905,
+    "validation_average_precision": 0.4389621912071679,
+    "validation_roc_auc": 0.87866848035583,
+    "validation_log_loss": 0.2525345981121063,
+    "validation_brier_score": 0.08252950757741928,
+    "validation_precision": 0.5720042240995998,
+    "validation_recall": 0.10617839290596483,
+    "validation_f1": 0.17910954284993277,
+    "train_positive_rate": 0.123025,
+    "validation_positive_rate": 0.12302502982763436,
+    "best_iteration": 981.0
+  }
+}

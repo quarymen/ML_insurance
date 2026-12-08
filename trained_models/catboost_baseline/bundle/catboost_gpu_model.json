@@ -1,0 +1,37 @@
+{
+  "run_id": "4301d5688dc34b57b5b6511eae00c83b",
+  "threshold": 0.5,
+  "features": [
+    "Age",
+    "Annual_Premium",
+    "Vintage",
+    "Gender",
+    "Driving_License",
+    "Region_Code",
+    "Previously_Insured",
+    "Vehicle_Age",
+    "Vehicle_Damage",
+    "Policy_Sales_Channel"
+  ],
+  "categorical_features": [
+    "Gender",
+    "Driving_License",
+    "Region_Code",
+    "Previously_Insured",
+    "Vehicle_Age",
+    "Vehicle_Damage",
+    "Policy_Sales_Channel"
+  ],
+  "metrics": {
+    "validation_average_precision": 0.4162722618112413,
+    "validation_roc_auc": 0.8728094161509069,
+    "validation_log_loss": 0.25637934634498677,
+    "validation_brier_score": 0.08394665260216076,
+    "validation_precision": 0.5697983602924883,
+    "validation_recall": 0.05306082443913687,
+    "validation_f1": 0.09708123923456266,
+    "train_positive_rate": 0.123025,
+    "validation_positive_rate": 0.12302502982763436,
+    "best_iteration": 1000.0
+  }
+}

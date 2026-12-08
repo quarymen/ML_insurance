@@ -1,0 +1,28 @@
+{
+  "run_id": "e596a9c46432461d8f468bf99b598b9e",
+  "parameters": {
+    "objective": "binary",
+    "device_type": "gpu",
+    "gpu_platform_id": "0",
+    "gpu_device_id": "0",
+    "max_bin": "63",
+    "random_state": "42",
+    "verbosity": "-1",
+    "n_jobs": "-1",
+    "subsample_freq": "1",
+    "n_estimators": "1000",
+    "train_rows": "1000000"
+  },
+  "metrics": {
+    "validation_average_precision": 0.4021971537473184,
+    "validation_roc_auc": 0.8687747257343703,
+    "validation_log_loss": 0.25866681606770797,
+    "validation_brier_score": 0.08478212064573236,
+    "validation_precision": 0.5572312124036262,
+    "validation_recall": 0.03392777001129722,
+    "validation_f1": 0.06396117788929086,
+    "train_positive_rate": 0.123025,
+    "validation_positive_rate": 0.12302502982763436,
+    "best_iteration": 65.0
+  }
+}
