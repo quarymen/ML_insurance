@@ -52,6 +52,7 @@ BASELINES = {
         config_path="configs/lightgbm_gpu.yaml",
         runner=run_lightgbm,
     ),
+    "random_forest": Baseline("random_forest", "configs/random_forest_gpu.yaml", run_xgboost),
 }
 
 
@@ -89,7 +90,7 @@ def print_summary(results: list[Result]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run CatBoost, XGBoost and LightGBM GPU baselines sequentially"
+        description="Run GPU baselines sequentially"
     )
     parser.add_argument(
         "--models",

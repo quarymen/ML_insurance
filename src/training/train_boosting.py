@@ -261,7 +261,7 @@ def fit_and_evaluate(
     X_validation, _ = prepare_features(validation_frame[columns], categorical, levels)
     y_train = train_frame[target]
     y_validation = validation_frame[target]
-    early_stopping_rounds = int(config["model"]["early_stopping_rounds"])
+    early_stopping_rounds = config["model"].get("early_stopping_rounds")
     model = create_model(framework, params, early_stopping_rounds)
     fit_model(
         model,
@@ -279,7 +279,8 @@ def fit_and_evaluate(
     )
     metrics["train_positive_rate"] = float(y_train.mean())
     metrics["validation_positive_rate"] = float(y_validation.mean())
-    metrics["best_iteration"] = float(best_iteration(model, framework))
+    if early_stopping_rounds is not None:
+        metrics["best_iteration"] = float(best_iteration(model, framework))
     return model, metrics, X_validation
 
 
@@ -377,8 +378,9 @@ def run_baseline(config: dict[str, Any], expected_framework: str | None = None) 
     )
     params = base_model_params(config)
 
-    with mlflow.start_run(run_name=f"{framework}-gpu-baseline") as run:
-        mlflow.set_tags({"model": framework, "stage": "baseline", "accelerator": "gpu"})
+    model_name = config.get("model_name", framework)
+    with mlflow.start_run(run_name=f"{model_name}-gpu-baseline") as run:
+        mlflow.set_tags({"model": model_name, "stage": "baseline", "accelerator": "gpu"})
         mlflow.log_params(params)
         mlflow.log_param("train_rows", len(train_frame))
         model, metrics, X_validation = fit_and_evaluate(
@@ -388,7 +390,7 @@ def run_baseline(config: dict[str, Any], expected_framework: str | None = None) 
         mlflow.log_artifact(config["_config_path"], artifact_path="config")
         log_final_model(framework, model, X_validation, metrics, config, run.info.run_id)
         run_id = run.info.run_id
-    logger.info("%s baseline завершён. run_id=%s", framework, run_id)
+    logger.info("%s baseline завершён. run_id=%s; validation AP=%.6f", model_name, run_id, metrics["validation_average_precision"])
     return run_id
 
 
