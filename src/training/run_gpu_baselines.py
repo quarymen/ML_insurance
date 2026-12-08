@@ -6,9 +6,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
-from src.training.train import load_config
-from src.training.train_boosting import run_baseline as run_boosting_baseline
-from src.training.train_catboost import run_baseline as run_catboost_baseline
+from src.training.train import load_config, train
 
 logger = logging.getLogger(__name__)
 
@@ -29,11 +27,27 @@ class Result:
 
 
 def run_xgboost(config: dict) -> str:
-    return run_boosting_baseline(config, expected_framework="xgboost")
+    from src.training.train_boosting import run_baseline
+
+    return run_baseline(config, expected_framework="xgboost")
 
 
 def run_lightgbm(config: dict) -> str:
-    return run_boosting_baseline(config, expected_framework="lightgbm")
+    from src.training.train_boosting import run_baseline
+
+    return run_baseline(config, expected_framework="lightgbm")
+
+
+def run_catboost_baseline(config: dict) -> str:
+    from src.training.train_catboost import run_baseline
+
+    return run_baseline(config)
+
+
+def run_random_forest(config: dict) -> str:
+    _, metrics, run_id = train(config)
+    logger.info("Random Forest validation AP=%.6f", metrics["validation_average_precision"])
+    return run_id
 
 
 BASELINES = {
@@ -52,7 +66,7 @@ BASELINES = {
         config_path="configs/lightgbm_gpu.yaml",
         runner=run_lightgbm,
     ),
-    "random_forest": Baseline("random_forest", "configs/random_forest_gpu.yaml", run_xgboost),
+    "random_forest": Baseline("random_forest", "configs/random_forest.yaml", run_random_forest),
 }
 
 
@@ -78,7 +92,7 @@ def run_baselines(model_names: list[str], fail_fast: bool = False) -> list[Resul
 
 
 def print_summary(results: list[Result]) -> None:
-    print("\nGPU baseline summary")
+    print("\nBaseline summary")
     print(f"{'model':<12} {'status':<8} {'seconds':>10}  run_id")
     print("-" * 68)
     for result in results:
@@ -90,7 +104,7 @@ def print_summary(results: list[Result]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run GPU baselines sequentially"
+        description="Run baselines sequentially"
     )
     parser.add_argument(
         "--models",

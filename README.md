@@ -51,7 +51,7 @@ Baseline без подбора параметров:
 python -m src.training.run_gpu_baselines
 ```
 
-Единый скрипт последовательно запускает CatBoost, XGBoost, LightGBM и Random Forest на одной GPU,
+Единый скрипт последовательно запускает CatBoost, XGBoost, LightGBM на GPU и Random Forest на CPU,
 выводит итоговый статус и MLflow `run_id` для каждой модели. Если одна модель упала,
 остальные всё равно запускаются, а итоговый exit code будет ненулевым. Для остановки
 после первой ошибки добавьте `--fail-fast`. Можно запустить выбранные модели:
@@ -60,15 +60,14 @@ python -m src.training.run_gpu_baselines
 python -m src.training.run_gpu_baselines --models catboost xgboost
 ```
 
-Запустить только Random Forest на GPU:
+Запустить только Random Forest на CPU:
 
 ```bash
 python -m src.training.run_gpu_baselines --models random_forest
 ```
 
-Конфиг `configs/random_forest_gpu.yaml` использует режим случайного леса XGBoost:
-100 деревьев за один раунд, случайная выборка строк и признаков. Validation AP
-сохраняется в MLflow experiment `insurance-random-forest-gpu`.
+Конфиг `configs/random_forest.yaml` использует `sklearn.ensemble.RandomForestClassifier`
+со 100 деревьями. Validation AP сохраняется в MLflow experiment `insurance-random-forest`.
 
 Отдельные команды baseline:
 

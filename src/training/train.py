@@ -14,6 +14,8 @@ import pandas as pd
 import yaml
 from mlflow.models import infer_signature
 from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -78,12 +80,19 @@ def build_pipeline(config: dict[str, Any]) -> Pipeline:
             ("categorical", categorical_pipeline, data_config["categorical_columns"]),
         ]
     )
-    classifier = LogisticRegression(
-        C=float(model_config["C"]),
-        max_iter=int(model_config["max_iter"]),
-        solver=model_config["solver"],
-        random_state=int(model_config["random_state"]),
-    )
+    if model_config.get("type") == "random_forest":
+        classifier = RandomForestClassifier(
+            n_estimators=model_config["n_estimators"],
+            random_state=model_config["random_state"],
+            n_jobs=model_config["n_jobs"],
+        )
+    else:
+        classifier = LogisticRegression(
+            C=float(model_config["C"]),
+            max_iter=int(model_config["max_iter"]),
+            solver=model_config["solver"],
+            random_state=int(model_config["random_state"]),
+        )
     return Pipeline(steps=[("preprocessor", preprocessor), ("classifier", classifier)])
 
 
@@ -110,6 +119,12 @@ def train(config: dict[str, Any]) -> tuple[Pipeline, dict[str, float], str]:
     train_frame = load_split(data_config["train_path"], required_columns)
     validation_frame = load_split(data_config["validation_path"], required_columns)
     target_column = data_config["target_column"]
+    limit = data_config.get("baseline_max_rows")
+    if limit is not None and len(train_frame) > limit:
+        train_frame, _ = train_test_split(
+            train_frame, train_size=limit, stratify=train_frame[target_column],
+            random_state=model_config["random_state"],
+        )
     X_train, y_train = train_frame[feature_columns], train_frame[target_column]
     X_validation = validation_frame[feature_columns]
     y_validation = validation_frame[target_column]
@@ -123,11 +138,7 @@ def train(config: dict[str, Any]) -> tuple[Pipeline, dict[str, float], str]:
         mlflow.log_params(
             {
                 "model_type": model_config["type"],
-                "C": float(model_config["C"]),
-                "max_iter": int(model_config["max_iter"]),
-                "solver": model_config["solver"],
-                "random_state": int(model_config["random_state"]),
-                "threshold": float(model_config["threshold"]),
+                **{k: v for k, v in model_config.items() if k != "type"},
                 "train_rows": len(train_frame),
                 "validation_rows": len(validation_frame),
             }
