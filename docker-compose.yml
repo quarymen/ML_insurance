@@ -7,4 +7,10 @@ services:
       - "8000:8000"
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings
+      - SQLITE_PATH=/app/data/db.sqlite3
+    volumes:
+      - prediction_history:/app/data
     restart: unless-stopped
+
+volumes:
+  prediction_history:

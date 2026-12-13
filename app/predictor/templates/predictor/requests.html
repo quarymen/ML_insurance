@@ -1,0 +1,42 @@
+{% extends 'predictor/base.html' %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">История запросов</h2>
+{% if page.object_list %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Дата и время</th><th>Возраст</th><th>Вероятность покупки</th><th>Решение</th><th>Данные запроса</th></tr></thead>
+            <tbody>
+            {% for entry in page %}
+                <tr>
+                    <td>{{ entry.created_at|date:'d.m.Y H:i:s' }}</td>
+                    <td>{{ entry.input_data.Age }}</td>
+                    <td>{{ entry.probability_percent }}%</td>
+                    <td>{% if entry.prediction %}Купит{% else %}Не купит{% endif %}</td>
+                    <td>
+                        <details>
+                            <summary>Показать</summary>
+                            <dl class="mt-2 mb-1">
+                                {% for label, value in entry.fields_for_display %}
+                                    <dt>{{ label }}</dt><dd>{{ value }}</dd>
+                                {% endfor %}
+                                <dt>Версия модели</dt><dd><code>{{ entry.model_version }}</code></dd>
+                            </dl>
+                        </details>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<nav class="d-flex justify-content-between mt-3" aria-label="Страницы истории">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Назад</a>{% else %}<span></span>{% endif %}
+    <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Вперёд →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% else %}
+<p>Запросов пока нет. Сделайте первый прогноз на вкладке «Прогноз».</p>
+{% endif %}
+{% endblock %}

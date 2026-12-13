@@ -12,7 +12,11 @@
 <body class="bg-light">
     <nav class="navbar navbar-dark bg-primary mb-4">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">ML Insurance Predictor</span>
+            <a class="navbar-brand" href="{% url 'predict' %}">ML Insurance Predictor</a>
+            <div class="navbar-nav flex-row gap-3">
+                <a class="nav-link text-white {% if request.resolver_match.url_name == 'predict' %}fw-bold text-decoration-underline{% endif %}" href="{% url 'predict' %}">Прогноз</a>
+                <a class="nav-link text-white {% if request.resolver_match.url_name == 'requests' %}fw-bold text-decoration-underline{% endif %}" href="{% url 'requests' %}">Запросы</a>
+            </div>
         </div>
     </nav>
 
