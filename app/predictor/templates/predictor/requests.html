@@ -23,6 +23,11 @@
                                 {% endfor %}
                                 <dt>Версия модели</dt><dd><code>{{ entry.model_version }}</code></dd>
                             </dl>
+                            {% if entry.explanation %}
+                                {% include 'predictor/_explanation.html' with explanation=entry.explanation %}
+                            {% else %}
+                                <p class="small text-muted">Для этого запроса объяснение не сохранялось.</p>
+                            {% endif %}
                         </details>
                     </td>
                 </tr>

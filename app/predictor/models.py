@@ -7,6 +7,7 @@ class PredictionRequest(models.Model):
     probability = models.FloatField()
     prediction = models.BooleanField()
     model_version = models.CharField(max_length=64)
+    explanation = models.JSONField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at", "-id"]

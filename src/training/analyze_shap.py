@@ -66,7 +66,9 @@ def main() -> None:
     if booster.feature_names != metadata["features"]:
         raise ValueError("Model features differ from metadata")
     contributions = booster.predict(
-        xgb.DMatrix(features, enable_categorical=True), pred_contribs=True
+        xgb.DMatrix(features, enable_categorical=True), pred_contribs=True,
+        iteration_range=(0, model.best_iteration + 1)
+        if getattr(model, "best_iteration", None) is not None else (0, 0),
     )
     probabilities = model.predict_proba(features)[:, 1]
     if not np.allclose(expit(contributions.sum(axis=1)), probabilities, atol=1e-5):

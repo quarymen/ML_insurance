@@ -25,6 +25,11 @@ class RequestHistoryTests(TestCase):
                 "probability": 0.549,
                 "prediction": 1,
                 "model_version": "test-version",
+                "explanation": {
+                    "threshold": 0.5,
+                    "increased_by": [{"label": "Возраст", "value": "43", "impact": 0.2}],
+                    "decreased_by": [],
+                },
             }
             response = self.client.post(reverse("predict"), payload)
 
@@ -34,6 +39,8 @@ class RequestHistoryTests(TestCase):
         self.assertContains(history, "54,9%")
         self.assertContains(history, "Мужской")
         self.assertContains(history, "test-version")
+        self.assertContains(history, "Почему модель дала такой прогноз")
+        self.assertContains(history, "Возраст: 43")
 
     def test_empty_history(self):
         self.assertContains(self.client.get(reverse("requests")), "Запросов пока нет")

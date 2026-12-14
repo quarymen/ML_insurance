@@ -66,6 +66,9 @@
                     <p class="text-muted small mb-0">Версия модели: <code>{{ result.model_version }}</code></p>
                 </div>
             </div>
+            <div class="card shadow-sm mt-3"><div class="card-body p-4">
+                {% include 'predictor/_explanation.html' with explanation=result.explanation %}
+            </div></div>
         {% else %}
             <div class="card shadow-sm border-0 bg-light h-100 d-flex justify-content-center align-items-center" style="min-height: 300px;">
                 <div class="text-center text-muted p-4">

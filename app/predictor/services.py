@@ -2,10 +2,15 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import xgboost as xgb
 from django.conf import settings
+from scipy.special import expit
 from xgboost import XGBClassifier
 from xgboost.core import XGBoostError
+
+from .schema import INPUT_SCHEMA
 
 
 class ModelUnavailable(RuntimeError):
@@ -40,10 +45,42 @@ class PredictionService:
         for column, levels in self.metadata["category_levels"].items():
             frame[column] = pd.Categorical(frame[column].astype(str), categories=levels)
         probability = float(self.model.predict_proba(frame)[0, 1])
+        best_iteration = getattr(self.model, "best_iteration", None)
+        iteration_range = (0, best_iteration + 1) if best_iteration is not None else (0, 0)
+        contributions = self.model.get_booster().predict(
+            xgb.DMatrix(frame, enable_categorical=True),
+            pred_contribs=True,
+            iteration_range=iteration_range,
+        )[0]
+        if not np.isclose(expit(contributions.sum()), probability, atol=1e-5):
+            raise ModelUnavailable("Не удалось построить объяснение прогноза.")
+        impacts = []
+        for name, impact in zip(self.metadata["features"], contributions[:-1]):
+            field = INPUT_SCHEMA[name]
+            labels = {str(value): label for value, label in field.get("choices", [])}
+            impacts.append({
+                "feature": name,
+                "label": field["label"],
+                "value": str(labels.get(str(payload[name]), payload[name])),
+                "impact": float(impact),
+            })
+        explanation = {
+            "baseline_probability": float(expit(contributions[-1])),
+            "threshold": float(self.metadata["threshold"]),
+            "increased_by": sorted(
+                (item for item in impacts if item["impact"] > 0),
+                key=lambda item: item["impact"], reverse=True,
+            )[:3],
+            "decreased_by": sorted(
+                (item for item in impacts if item["impact"] < 0),
+                key=lambda item: item["impact"],
+            )[:3],
+        }
         return {
             "probability": probability,
             "prediction": int(probability >= self.metadata["threshold"]),
             "model_version": self.version,
+            "explanation": explanation,
         }
 
 

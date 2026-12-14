@@ -26,6 +26,7 @@ def predict_view(request):
             probability=result['probability'],
             prediction=bool(result['prediction']),
             model_version=result['model_version'],
+            explanation=result.get('explanation'),
         )
 
     return render(request, 'predictor/predict.html', {

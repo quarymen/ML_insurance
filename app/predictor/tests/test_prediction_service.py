@@ -1,12 +1,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from django.test import SimpleTestCase
+from django.test import TestCase
 from django.urls import reverse
 from predictor.services import get_service
 
 
-class PredictionServiceTests(SimpleTestCase):
+class PredictionServiceTests(TestCase):
     def test_published_model_in_form(self):
         data = dict(Gender="Male", Age=45, Driving_License="1", Region_Code=28.0,
                     Previously_Insured="0", Vehicle_Age="1-2 Year", Vehicle_Damage="Yes",
