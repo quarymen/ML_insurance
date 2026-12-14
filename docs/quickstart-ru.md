@@ -106,6 +106,23 @@ python -m src.training.train_xgboost --mode tune --config configs/xgboost_pr_auc
 
 Другие сценарии, включая подбор по LogLoss и стек из трёх XGBoost, перечислены в [README проекта](../README.md). Форма использует опубликованные веса из `trained_models/xgboost_tuned/`. Новое обучение сохраняет модели в `models/` и само по себе не переключает версию в интерфейсе.
 
+**Подбор порога решения на val.** Для опубликованной модели XGBoost скачайте её веса через Git LFS и убедитесь, что готов `data/splits/val.csv`. Затем запустите:
+
+```bash
+git lfs pull --include="trained_models/xgboost_tuned/bundle/xgboost_gpu_model.json"
+python -m pip install "matplotlib>=3.9,<4"
+python -m src.training.select_threshold
+```
+
+Скрипт сохранит график `results/threshold/threshold_curve.png` и числа в `results/threshold/metrics.json`. Он выбирает порог с максимальным F1 на `val` и показывает precision, recall и F1 при нём и при 0,5. Average Precision (PR-AUC) от порога не зависит. Если выбранный порог подходит для формы, примените его и пересоберите контейнер:
+
+```bash
+python -m src.training.select_threshold --apply
+docker compose up -d --build
+```
+
+При проверке на `test` используйте уже выбранный порог без повторного подбора.
+
 ## 6. Посмотреть и сохранить результат
 
 Бейзлайны автоматически считают метрики на val. Оценка на test выполняется отдельно. Для сравнения смотрите **validation_average_precision** (AP): чем выше на одной и той же выборке, тем лучше модель ранжирует потенциальных покупателей. Ориентиры опубликованных запусков: Random Forest — **0,340585**, базовый XGBoost — **0,428065**, XGBoost после подбора — **0,438962**. На отдельном тесте для последнего получено **0,441121**.
