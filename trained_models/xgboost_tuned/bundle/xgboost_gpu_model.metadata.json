@@ -1,7 +1,7 @@
 {
   "run_id": "99b7649088334e68808578e383e1e64a",
   "framework": "xgboost",
-  "threshold": 0.5,
+  "threshold": 0.2477957010269165,
   "features": [
     "Age",
     "Annual_Premium",

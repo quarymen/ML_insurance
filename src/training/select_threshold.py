@@ -88,7 +88,7 @@ def main() -> None:
     axis.plot(thresholds, f1, label="F1")
     axis.axvline(result["threshold"], color="black", linestyle="--",
                  label=f"Max F1: {result['threshold']:.3f}")
-    axis.axvline(0.5, color="gray", linestyle=":", label="Current: 0.5")
+    axis.axvline(0.5, color="gray", linestyle=":", label="Reference: 0.5")
     axis.set(xlabel="Decision threshold", ylabel="Score", xlim=(0, 1), ylim=(0, 1),
              title="Validation precision, recall and F1 by threshold")
     axis.grid(alpha=0.25)

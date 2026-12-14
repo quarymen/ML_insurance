@@ -17,7 +17,8 @@ class PredictionServiceTests(TestCase):
         self.assertEqual(first.status_code, 200)
         result = first.context["result"]
         self.assertNotEqual(result["probability"], second.context["result"]["probability"])
-        self.assertEqual(result["prediction"], int(result["probability"] >= 0.5))
+        self.assertEqual(result["prediction"], int(result["probability"] >= 0.2477957010269165))
+        self.assertEqual(result["explanation"]["threshold"], 0.2477957010269165)
         self.assertEqual(result["model_version"], "99b7649088334e68808578e383e1e64a")
         self.assertEqual(self.client.get(reverse("health")).json()["model_version"],
                          result["model_version"])
